@@ -22,6 +22,8 @@ const es = {
   },
   hero: {
     availableLabel: "Disponibilidad",
+    nowTag: "Hoy",
+    nowText: "Automatizo procesos de empresa con agentes de IA",
     statusTitle: "Mis sitios, ahora mismo",
     statusChecking: "Consultando…",
     statusUnreachable: "Sin respuesta",
@@ -35,6 +37,11 @@ const es = {
     appsLabel: "aplicaciones propias en producción",
     serverLabel: "servidor propio, administrado por mí",
     languagesLabel: "Idiomas",
+    nowBadge: "Hoy en Adhoc · automatización con agentes de IA",
+    aiFiguresLabel: "Con agentes de IA",
+    careerLabel: "Trayectoria",
+    background:
+      "Vengo del backend: hace más de cuatro años que trabajo en Python, con modelos de datos, PostgreSQL, integraciones y sistemas contables que no pueden fallar. Y construyo productos propios hasta el final, que para mí significa hasta el servidor: alquilé un VPS, lo aseguré y ahí corren mis aplicaciones, con backups que probé restaurando.",
   },
   projects: {
     title: "Proyectos",
@@ -60,6 +67,10 @@ const es = {
     architectureNotes: "Decisiones de infraestructura",
     discontinuedLabel: "Por qué lo di de baja",
     highlightsLabel: "En resumen",
+    demoLabel: "Probalo vos",
+    demoLede: "Entrá con cualquiera de estas cuentas. Las claves son públicas a propósito.",
+    demoUser: "Usuario",
+    demoPassword: "Clave",
   },
   infra: {
     title: "Infraestructura",
@@ -127,6 +138,8 @@ const en: Dictionary = {
   },
   hero: {
     availableLabel: "Availability",
+    nowTag: "Now",
+    nowText: "Automating business processes with AI agents",
     statusTitle: "My sites, right now",
     statusChecking: "Checking…",
     statusUnreachable: "No response",
@@ -140,6 +153,11 @@ const en: Dictionary = {
     appsLabel: "of my own applications in production",
     serverLabel: "server of my own, administered by me",
     languagesLabel: "Languages",
+    nowBadge: "Today at Adhoc · automation with AI agents",
+    aiFiguresLabel: "With AI agents",
+    careerLabel: "Track record",
+    background:
+      "I come from the backend: over four years of Python, working on data models, PostgreSQL, integrations and accounting systems that can't afford to fail. And I take my own products all the way, which for me means all the way to the server: I rent a VPS, hardened it, and that's where my applications run, with backups I've tested by restoring them.",
   },
   projects: {
     title: "Projects",
@@ -165,6 +183,10 @@ const en: Dictionary = {
     architectureNotes: "Infrastructure decisions",
     discontinuedLabel: "Why I shut it down",
     highlightsLabel: "In short",
+    demoLabel: "Try it yourself",
+    demoLede: "Sign in with either account. The passwords are public on purpose.",
+    demoUser: "Username",
+    demoPassword: "Password",
   },
   infra: {
     title: "Infrastructure",

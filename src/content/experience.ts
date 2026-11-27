@@ -45,19 +45,21 @@ export const roles: Role[] = [
     },
     details: {
       es: [
+        "Hoy, además, automatizo procesos de la empresa con agentes de IA: skills, evals y procedimientos para que los agentes vendan, implementen, prueben y den soporte. El detalle está en «Sobre mí».",
         "Desarrollo backend en Python sobre una plataforma web de gran escala: programación, personalización y mantenimiento de módulos adaptados al negocio.",
         "Modelado de datos y consultas sobre PostgreSQL a través del ORM del framework, asegurando integridad y consistencia en flujos financieros críticos.",
         "Depuración directa del código fuente nativo del framework, no solo de los módulos propios: identifico la causa raíz en lugar de aplicar parches superficiales.",
         "Refactorización y optimización de sistemas en producción, automatizando flujos y reduciendo tiempos de procesamiento.",
       ],
       en: [
+        "Today I also automate the company's processes with AI agents: skills, evals and procedures so agents can sell, implement, test and support. Details in ‘About’.",
         "Backend Python development on a large-scale web platform: building, customising and maintaining modules adapted to business needs.",
         "Data modelling and queries over PostgreSQL through the framework's ORM, ensuring integrity and consistency across critical financial flows.",
         "Debugging the framework's own source, not just our modules: I find the root cause instead of applying surface patches.",
         "Refactoring and optimising production systems, automating flows and cutting processing times.",
       ],
     },
-    stack: ["Python", "Odoo", "PostgreSQL", "ORM", "Linux"],
+    stack: ["Python", "Odoo", "PostgreSQL", "ORM", "Linux", "MCP", "Agent Skills"],
   },
   {
     id: "globalbitz",

@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArchitectureDiagram } from "@/components/architecture-diagram";
+import { AutomationMap } from "@/components/automation-map";
 import { ArrowRightIcon } from "@/components/icons";
 import { Hero } from "@/components/hero";
 import { JsonLd } from "@/components/json-ld";
 import { pillars, topology } from "@/content/infra";
 import { formatNoteDate, sortedNotes } from "@/content/notes";
+import { now } from "@/content/now";
 import { DevelopmentCard, ProductionCard } from "@/components/project-card";
 import { getDictionary } from "@/content/dictionaries";
 import { otherProjects, productionProjects } from "@/content/projects";
@@ -45,6 +47,9 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
             "Docker",
             "TypeScript",
             "React",
+            "Odoo",
+            "AI agents",
+            "Model Context Protocol",
           ],
           sameAs: [site.github, site.linkedin],
         }}
@@ -53,43 +58,126 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
       <Hero lang={locale} dict={dict} />
 
       {/* ---------------- Sobre mí ---------------- */}
+      {/*
+        Abre con lo que hago hoy —automatizar procesos con agentes de IA— y
+        el mapa, porque es lo primero que tiene que leer quien llega. La
+        trayectoria va después, como respaldo.
+      */}
       <Section id="sobre-mi" title={dict.about.title}>
-        <div className="grid gap-10 lg:grid-cols-[1.3fr_1fr]">
-          <div className="space-y-4 text-lg leading-relaxed text-ink-2">
-            <p>
-              {locale === "es"
-                ? "Trabajo en Python hace más de cuatro años, casi siempre del lado del backend: modelos de datos, PostgreSQL, integraciones y sistemas contables que no pueden fallar."
-                : "I've worked in Python for over four years, mostly on the backend: data models, PostgreSQL, integrations and accounting systems that can't afford to fail."}
+        <div className="grid gap-10 lg:grid-cols-[1.35fr_1fr]">
+          <div>
+            <p className="inline-flex items-center gap-2 rounded-full border border-accent-dim bg-accent-bg px-3 py-1 font-mono text-xs text-accent">
+              <span
+                className="size-1.5 rounded-full bg-accent motion-safe:animate-pulse"
+                aria-hidden
+              />
+              {dict.about.nowBadge}
             </p>
-            <p>
-              {locale === "es"
-                ? "Fuera del trabajo construyo productos propios y los llevo hasta el final — que para mí significa hasta el servidor. Compré un VPS, lo aseguré y ahí corren mis aplicaciones, con backups que probé restaurando."
-                : "Outside work I build my own products and take them all the way — which for me means all the way to the server. I bought a VPS, hardened it, and that's where my applications run, with backups I've tested by restoring them."}
+            <p className="mt-6 text-2xl font-medium leading-snug tracking-[-0.015em] text-ink">
+              {now.lede[locale]}
             </p>
-            <p>
-              {locale === "es"
-                ? "Cuando algo se rompe, prefiero entender la causa antes que tapar el síntoma. Suele tardar más y suele ser la única forma de que no vuelva."
-                : "When something breaks I'd rather understand the cause than patch the symptom. It usually takes longer, and it's usually the only way it doesn't come back."}
-            </p>
+            <div className="mt-6 space-y-4 text-lg leading-relaxed text-ink-2">
+              <p>{now.intro[locale]}</p>
+              <p>{now.platform[locale]}</p>
+            </div>
           </div>
 
-          <dl className="grid content-start gap-px overflow-hidden rounded-lg border border-line bg-line">
-            <Stat value={`${yearsOfExperience()}+`} label={dict.about.yearsLabel} />
-            <Stat value="2" label={dict.about.appsLabel} />
-            <Stat value="1" label={dict.about.serverLabel} />
-            <div className="bg-surface/50 p-5">
-              <dt className="label mb-2">{dict.about.languagesLabel}</dt>
-              <dd className="space-y-1.5">
-                {languages.map((l) => (
-                  <p key={l.name.es} className="text-sm text-ink-2">
-                    <span className="text-ink">{l.name[locale]}</span>
-                    {" — "}
-                    {l.level[locale]}
-                  </p>
+          <div className="grid content-start gap-6">
+            <div>
+              <p className="label mb-3 text-accent">{dict.about.aiFiguresLabel}</p>
+              <dl className="grid gap-px overflow-hidden rounded-lg border border-accent-dim/60 bg-line">
+                {now.figures.map((figure) => (
+                  <Stat key={figure.value} value={figure.value} label={figure.label[locale]} />
                 ))}
-              </dd>
+              </dl>
             </div>
-          </dl>
+            <div>
+              <p className="label mb-3">{dict.about.careerLabel}</p>
+              <dl className="grid grid-cols-3 gap-px overflow-hidden rounded-lg border border-line bg-line">
+                <Stat compact value={`${yearsOfExperience()}+`} label={dict.about.yearsLabel} />
+                <Stat compact value={String(productionProjects.length)} label={dict.about.appsLabel} />
+                <Stat compact value="1" label={dict.about.serverLabel} />
+              </dl>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-14">
+          <AutomationMap lang={locale} />
+        </div>
+
+        <h3 className="mb-5 mt-16 font-mono text-sm uppercase tracking-[0.14em] text-ink-3">
+          {now.buildsTitle[locale]}
+        </h3>
+        <div className="grid gap-4 sm:grid-cols-2">
+          {now.builds.map((build, i) => (
+            <article
+              key={build.id}
+              className="group relative overflow-hidden rounded-xl border border-line bg-surface/40 p-5 transition-colors hover:border-accent-dim"
+            >
+              <span
+                className="absolute right-4 top-4 font-mono text-xs tabular-nums text-ink-3 transition-colors group-hover:text-accent"
+                aria-hidden
+              >
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <p className="label text-accent-dim">{build.area[locale]}</p>
+              <h4 className="mt-2 pr-8 font-semibold tracking-tight text-ink">
+                {build.title[locale]}
+              </h4>
+              <p className="mt-2 text-sm leading-relaxed text-ink-2">
+                {build.body[locale]}
+              </p>
+            </article>
+          ))}
+        </div>
+
+        <h3 className="mb-5 mt-14 font-mono text-sm uppercase tracking-[0.14em] text-ink-3">
+          {now.methodTitle[locale]}
+        </h3>
+        <ol className="grid gap-x-8 gap-y-6 lg:grid-cols-2">
+          {now.method.map((principle, i) => (
+            <li key={principle.title.es} className="flex gap-4">
+              <span className="font-mono text-sm tabular-nums text-accent" aria-hidden>
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <div>
+                <h4 className="font-medium text-ink">{principle.title[locale]}</h4>
+                <p className="mt-1.5 text-sm leading-relaxed text-ink-2">
+                  {principle.body[locale]}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ol>
+
+        <div className="mt-14 grid gap-8 border-t border-line pt-8 lg:grid-cols-[1.35fr_1fr]">
+          <div className="space-y-4 leading-relaxed text-ink-2">
+            <p>{now.odoo[locale]}</p>
+            <p>{dict.about.background}</p>
+            <ul className="flex flex-wrap gap-1.5 pt-1">
+              {now.stack.map((tech) => (
+                <li
+                  key={tech}
+                  className="rounded border border-line px-2 py-0.5 font-mono text-2xs text-ink-3"
+                >
+                  {tech}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="self-start rounded-lg border border-line bg-surface/50 p-5">
+            <p className="label mb-2">{dict.about.languagesLabel}</p>
+            <div className="space-y-1.5">
+              {languages.map((l) => (
+                <p key={l.name.es} className="text-sm text-ink-2">
+                  <span className="text-ink">{l.name[locale]}</span>
+                  {" — "}
+                  {l.level[locale]}
+                </p>
+              ))}
+            </div>
+          </div>
         </div>
       </Section>
 
@@ -337,13 +425,27 @@ function Section({
   );
 }
 
-function Stat({ value, label }: { value: string; label: string }) {
+function Stat({
+  value,
+  label,
+  compact = false,
+}: {
+  value: string;
+  label: string;
+  compact?: boolean;
+}) {
   return (
-    <div className="bg-surface/50 p-5">
-      <dd className="font-mono text-3xl font-semibold tabular-nums text-accent">
+    <div className={`bg-surface/50 ${compact ? "p-4" : "p-5"}`}>
+      <dd
+        className={`font-mono font-semibold tabular-nums text-accent ${
+          compact ? "text-2xl" : "text-3xl"
+        }`}
+      >
         {value}
       </dd>
-      <dt className="mt-1 text-sm leading-snug text-ink-3">{label}</dt>
+      <dt className={`mt-1 leading-snug text-ink-3 ${compact ? "text-xs" : "text-sm"}`}>
+        {label}
+      </dt>
     </div>
   );
 }

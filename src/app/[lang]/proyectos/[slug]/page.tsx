@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArchitectureDiagram } from "@/components/architecture-diagram";
+import { DemoAccess } from "@/components/demo-access";
 import { ArrowRightIcon, ExternalIcon } from "@/components/icons";
 import { StatusPill } from "@/components/status-pill";
 import { VideoLoop } from "@/components/video-loop";
@@ -11,7 +12,7 @@ import { getProject, projects } from "@/content/projects";
 import { ogImageUrl, site } from "@/content/site";
 import { isLocale, locales, type Locale } from "@/lib/i18n";
 
-/** Las 8 combinaciones (2 idiomas x 4 proyectos) se generan en el build. */
+/** Todas las combinaciones de idioma y proyecto se generan en el build. */
 export function generateStaticParams() {
   return locales.flatMap((lang) =>
     projects.map((project) => ({ lang, slug: project.slug })),
@@ -129,6 +130,12 @@ export default async function ProjectPage({
                 <ExternalIcon className="size-3" />
               </a>
             ))}
+          </div>
+        )}
+
+        {project.demo && (
+          <div className="mt-6">
+            <DemoAccess demo={project.demo} lang={locale} dict={dict} />
           </div>
         )}
       </header>

@@ -23,6 +23,18 @@ export type ProjectLink = {
   label: Localized;
 };
 
+/**
+ * Cuentas para que cualquiera entre a probar la app.
+ *
+ * Solo para instancias que se pueden romper: las claves están publicadas a
+ * propósito, así que la instancia tiene que recargarse sola y no compartir
+ * nada con datos de clientes.
+ */
+export type DemoAccess = {
+  accounts: { username: string; password: string; role: Localized }[];
+  note: Localized;
+};
+
 export type DecisionRecord = {
   /** Qué se eligió. */
   choice: Localized;
@@ -60,6 +72,7 @@ export type Project = {
   };
   highlights: LocalizedList;
   links: ProjectLink[];
+  demo?: DemoAccess;
   /** Capturas: se completan cuando existan los archivos. */
   media?: {
     poster?: string;
@@ -234,11 +247,226 @@ export const projects: Project[] = [
   },
 
   {
+    slug: "ventaja",
+    name: "Ventaja",
+    status: "production",
+    domain: "demo-ventaja.felipegarciasuez.tech",
+    order: 2,
+    tagline: {
+      es: "Gestión y reservas para clubes de tenis y pádel.",
+      en: "Management and booking system for tennis and padel clubs.",
+    },
+    problem: {
+      es: "Los sistemas de turnos que usan los clubes están pensados para fútbol 5: una cancha por hora y una persona que paga. Un club de tenis y pádel no funciona así. Tiene profesores que alquilan la cancha a tarifa especial, alumnos con cuotas y clases de recuperación, turnos fijos de todo el año que un martes se liberan y nadie vuelve a vender, y liquidaciones a fin de mes. Como el sistema no lo resuelve, el club vuelve al cuaderno. El cuaderno es el verdadero competidor.",
+      en: "The booking systems clubs use are built for five-a-side football: one court per hour, one person paying. A tennis and padel club doesn't work like that. It has coaches renting courts at special rates, students with monthly fees and make-up classes, year-long fixed slots that free up one Tuesday and never get resold, and payouts at the end of the month. When the system can't handle it, the club goes back to the paper notebook. The notebook is the real competitor.",
+    },
+    what: {
+      es: "Una grilla de turnos con alta rápida y drag & drop, turnos fijos, precios versionados, seña por reglas, cobros con pagos parciales y comprobantes, caja con arqueo, gastos, resultado del mes y ocupación. Encima, la academia: profesores con tres modalidades de contrato, alumnos, grupos, cuotas, asistencia y liquidaciones. Lista de espera que, cuando se libera una cancha, deja listo el mensaje de WhatsApp para el que la quería, y un soporte por WhatsApp donde un modelo de lenguaje prepara respuestas que una persona aprueba. Es multi-club y se vende por módulos.",
+      en: "A booking grid with quick entry and drag & drop, fixed slots, versioned prices, rule-based deposits, partial payments with receipts, a cash drawer with reconciliation, expenses, monthly results and occupancy. On top of that, the academy: coaches on three contract types, students, groups, monthly fees, attendance and payouts. A waiting list that, when a court frees up, has the WhatsApp message ready for whoever wanted it, and WhatsApp support where a language model drafts replies a person approves. It's multi-club and sold in modules.",
+    },
+    stack: [
+      "Python 3.12",
+      "Django 5.2",
+      "PostgreSQL 17",
+      "HTMX",
+      "Celery",
+      "Redis",
+      "Alpine.js",
+      "Tailwind 4",
+      "Docker",
+      "pytest",
+      "Playwright",
+    ],
+    challenge: {
+      title: {
+        es: "Que la plata cierre siempre",
+        en: "Making the money add up, every time",
+      },
+      body: {
+        es: "Un turno no se paga de una vez: se cobra con varios pagos —seña por transferencia, el resto en efectivo—, y un mismo pago puede cubrir varios turnos. Por eso la reserva no tiene un campo «pagado»: cada pago se imputa, y los saldos se recalculan en la misma transacción que el cobro, con la fila bloqueada para que dos recepcionistas no cobren el mismo turno a la vez. La transferencia marca el turno como pagado pero no mueve el arqueo, porque esa plata no está en el cajón; si entrara, el cierre de caja no daría nunca. Y ningún botón que toca plata se puede disparar dos veces: el pedido lleva una clave de idempotencia derivada del estado, así un doble click o un reintento con mala señal no cobra de nuevo.",
+        en: "A booking isn't paid in one go: it's settled with several payments — a deposit by transfer, the rest in cash — and a single payment can cover several bookings. So a booking has no 'paid' field: every payment is allocated, and balances are recomputed in the same transaction as the charge, with the row locked so two receptionists can't charge the same booking at once. A bank transfer marks the booking as paid but doesn't touch the cash count, because that money isn't in the drawer; if it were counted, the end-of-day close would never balance. And no button that touches money can fire twice: the request carries an idempotency key derived from state, so a double click or a retry on a bad connection doesn't charge again.",
+      },
+    },
+    decisions: [
+      {
+        choice: {
+          es: "Una exclusion constraint de Postgres",
+          en: "A Postgres exclusion constraint",
+        },
+        instead: {
+          es: "validar en Python que la cancha esté libre",
+          en: "checking in Python that the court is free",
+        },
+        because: {
+          es: "Dos recepciones cargando el mismo hueco al mismo tiempo pasan las dos la validación en Python, y la cancha queda reservada dos veces. Con la restricción sobre cancha y rango horario, la superposición es imposible en la base, no improbable en el código.",
+          en: "Two front desks booking the same slot at the same moment both pass a Python check, and the court ends up double-booked. With the constraint on court and time range, overlap is impossible in the database, not merely unlikely in the code.",
+        },
+      },
+      {
+        choice: {
+          es: "Todos los clubes en una misma base",
+          en: "Every club in one shared database",
+        },
+        instead: {
+          es: "una instancia por cliente",
+          en: "one instance per customer",
+        },
+        because: {
+          es: "Un club nuevo es una fila, no un deploy: si dar de alta un cliente obligara a entrar al servidor, algo estaría mal diseñado. El costo es que el aislamiento depende del código, así que cada vista que devuelve datos de un club tiene un test que verifica que desde otro club da 404.",
+          en: "A new club is a row, not a deployment: if onboarding a customer meant logging into the server, something would be badly designed. The cost is that isolation depends on the code, so every view returning club data has a test checking that another club gets a 404.",
+        },
+      },
+      {
+        choice: { es: "Avisar, no impedir", en: "Warn, don't block" },
+        instead: {
+          es: "bloquear por defecto al deudor o al turno fuera de horario",
+          en: "blocking debtors or off-hours bookings by default",
+        },
+        because: {
+          es: "Una recepción trabada un sábado a las ocho de la noche es la forma más rápida de que el club vuelva al cuaderno. Las restricciones existen y están testeadas, pero arrancan como advertencia y registran quién decidió seguir. El club que quiere dureza la activa.",
+          en: "A front desk stuck on a Saturday at 8 pm is the fastest way to send a club back to the notebook. The restrictions exist and are tested, but they start as warnings and record who chose to proceed. A club that wants them strict turns them on.",
+        },
+      },
+    ],
+    architecture: {
+      summary: {
+        es: "Corre en el mismo VPS que el resto de mis aplicaciones, en tres entornos de la misma imagen, cada uno con su base: la demo comercial que ven los clubes, la demo pública de abajo y uno de pruebas internas. Las tareas programadas —materializar turnos fijos, vencer señas— van en un worker aparte.",
+        en: "It runs on the same VPS as my other applications, as three environments from the same image, each with its own database: the commercial demo clubs see, the public demo below, and one for internal testing. Scheduled jobs — materializing fixed slots, expiring deposits — run in a separate worker.",
+      },
+      tiers: [
+        {
+          id: "edge",
+          label: { es: "Borde", en: "Edge" },
+          nodes: [
+            {
+              name: "Caddy",
+              note: {
+                es: "Recibe la subida entera antes de pasarla: un comprobante desde el wifi del club ya no deja trabado a un worker.",
+                en: "Buffers the whole upload before passing it on: a receipt sent over the club's wifi no longer ties up a worker.",
+              },
+            },
+          ],
+        },
+        {
+          id: "app",
+          label: { es: "Aplicación", en: "Application" },
+          nodes: [
+            {
+              name: "gunicorn + Django",
+              note: {
+                es: "Una sola imagen para web, worker y beat. Tailwind se compila en el build y no queda Node en la imagen final.",
+                en: "One image for web, worker and beat. Tailwind is compiled at build time and no Node is left in the final image.",
+              },
+            },
+            {
+              name: "Celery worker + beat",
+              note: {
+                es: "Tareas idempotentes: si se reencolan, no duplican nada.",
+                en: "Idempotent jobs: if they're re-queued, nothing gets duplicated.",
+              },
+            },
+          ],
+        },
+        {
+          id: "data",
+          label: { es: "Datos", en: "Data" },
+          nodes: [
+            {
+              name: "PostgreSQL 17",
+              note: {
+                es: "Con btree_gist para la restricción de superposición. Respaldo diario en la instancia comercial.",
+                en: "With btree_gist for the overlap constraint. Daily backup on the commercial instance.",
+              },
+            },
+            {
+              name: "Redis 7",
+              note: {
+                es: "Solo broker, sin persistencia a propósito: no guarda nada que haya que respaldar.",
+                en: "Broker only, deliberately without persistence: it holds nothing worth backing up.",
+              },
+            },
+          ],
+        },
+      ],
+      notes: {
+        es: [
+          "Los comprobantes de pago no se sirven como archivos estáticos: se bajan por una vista que exige sesión y filtra por club. Que el nombre del archivo sea un UUID no es control de acceso.",
+          "La demo pública no comparte base ni archivos con la comercial, no entra al backup y se recarga sola cada noche.",
+          "Los módulos que un club no contrató devuelven 404, no 403: un 403 confirmaría que la pantalla existe.",
+        ],
+        en: [
+          "Payment receipts aren't served as static files: they're downloaded through a view that requires a session and filters by club. A UUID filename is not access control.",
+          "The public demo shares no database or files with the commercial one, isn't backed up, and reloads itself every night.",
+          "Modules a club hasn't bought return 404, not 403: a 403 would confirm the screen exists.",
+        ],
+      },
+    },
+    learned: {
+      es: "Que la documentación miente en cuanto deja de ejecutarse. El manual para el usuario es un archivo que se corre contra la app y avisa si dejó de ser cierto. Lo mismo con el deploy: si falta compilar los estilos, la app sale sin uno solo y no falla nada, así que el Dockerfile tiene una guarda que corta el build en vez de confiar en que alguien lo note.",
+      en: "That documentation starts lying the moment it stops being executed. The user manual is a file that runs against the app and warns when it's no longer true. Same with deployment: if the styles aren't compiled, the app ships without a single one and nothing fails, so the Dockerfile has a guard that stops the build instead of trusting someone to notice.",
+    },
+    next: {
+      es: "El portal público del club: reserva online del jugador y cobro con Mercado Pago.",
+      en: "The club's public portal: online booking for players and payment through Mercado Pago.",
+    },
+    highlights: {
+      es: [
+        "Más de mil tests con pytest, incluido el aislamiento entre clubes en cada vista",
+        "Manual de usuario que se ejecuta contra la app",
+        "Se vende por módulos: academia, finanzas, soporte",
+        "Demo pública con cuentas de dueña, administración, recepción y profesor",
+      ],
+      en: [
+        "Over a thousand pytest tests, including club isolation on every view",
+        "A user manual that runs against the app",
+        "Sold in modules: academy, finance, support",
+        "Public demo with owner, admin, front-desk and coach accounts",
+      ],
+    },
+    links: [
+      {
+        kind: "demo",
+        href: "https://demo-ventaja.felipegarciasuez.tech/cuenta/entrar/",
+        label: { es: "Probar la demo", en: "Try the demo" },
+      },
+    ],
+    demo: {
+      accounts: [
+        {
+          username: "marta",
+          password: "demo1234",
+          role: { es: "Dueña del club", en: "Club owner" },
+        },
+        {
+          username: "admin",
+          password: "demo1234",
+          role: { es: "Administración", en: "Club admin" },
+        },
+        {
+          username: "recepcion",
+          password: "demo1234",
+          role: { es: "Recepción", en: "Front desk" },
+        },
+        {
+          username: "profe",
+          password: "demo1234",
+          role: { es: "Profesor", en: "Coach" },
+        },
+      ],
+      note: {
+        es: "Dos clubes de ejemplo con dos meses de turnos, cobros y gastos. Cobrá, cancelá, cerrá la caja con faltante: se recarga sola todas las noches.",
+        en: "Two sample clubs with two months of bookings, payments and expenses. Charge, cancel, close the till short: it reloads itself every night.",
+      },
+    },
+    media: { frame: "browser" },
+  },
+
+  {
     slug: "cuadrosjaci",
     name: "CuadrosJaci",
     status: "production",
     domain: "jacintalynch.art",
-    order: 2,
+    order: 3,
     tagline: {
       es: "Catálogo web para una artista, con su propio dominio.",
       en: "Web catalogue for an artist, on its own domain.",
@@ -379,7 +607,7 @@ export const projects: Project[] = [
     slug: "coproduce",
     name: "CoProduce",
     status: "discontinued",
-    order: 3,
+    order: 4,
     tagline: {
       es: "Co-producción musical remota sobre Ableton Live.",
       en: "Remote music co-production over Ableton Live.",
@@ -450,7 +678,7 @@ export const projects: Project[] = [
     slug: "gardenia-aromas",
     name: "Gardenia Aromas",
     status: "development",
-    order: 4,
+    order: 5,
     tagline: {
       es: "E-commerce de velas y aromas.",
       en: "Candles and home fragrance e-commerce.",

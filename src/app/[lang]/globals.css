@@ -109,6 +109,65 @@
 }
 
 /*
+  Mapa de automatización con IA (components/automation-map.tsx).
+  Las líneas "fluyen" hacia donde viaja el trabajo; el halo respira.
+*/
+.mapa-flujo {
+  stroke-dasharray: 3 9;
+  animation: mapa-flujo 1.4s linear infinite;
+}
+
+@keyframes mapa-flujo {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+.mapa-pulso {
+  animation: mapa-pulso 5s ease-in-out infinite;
+}
+
+@keyframes mapa-pulso {
+  0%,
+  100% {
+    opacity: 0.6;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.mapa-anillo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mapa-anillo 2.4s ease-out infinite;
+}
+
+@keyframes mapa-anillo {
+  from {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(3);
+    opacity: 0;
+  }
+}
+
+/* Versión mobile: el conector vertical entre etapas. */
+.mapa-flujo-v {
+  background-image: linear-gradient(var(--color-accent) 50%, transparent 50%);
+  background-size: 1px 8px;
+  animation: mapa-flujo-v 0.9s linear infinite;
+}
+
+@keyframes mapa-flujo-v {
+  to {
+    background-position: 0 8px;
+  }
+}
+
+/*
   Accesibilidad: quien pidió menos movimiento no recibe ninguno.
   Los elementos revelados por scroll ya nacen visibles vía :where(),
   así que desactivar la animación nunca deja contenido invisible.
@@ -121,5 +180,10 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  /* Los paquetes del mapa son SMIL: la regla de arriba no los frena. */
+  .mapa-paquetes {
+    display: none;
   }
 }

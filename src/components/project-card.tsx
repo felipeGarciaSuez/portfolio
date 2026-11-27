@@ -4,6 +4,7 @@ import type { Dictionary } from "@/content/dictionaries";
 import { projectMedia } from "@/content/media";
 import type { Project } from "@/content/projects";
 import type { Locale } from "@/lib/i18n";
+import { DemoAccess } from "./demo-access";
 import { ArrowRightIcon, ExternalIcon } from "./icons";
 import { StatusPill } from "./status-pill";
 import { VideoLoop } from "./video-loop";
@@ -52,6 +53,12 @@ export function ProductionCard({
               {project.problem[lang]}
             </p>
           </div>
+
+          {project.demo && (
+            <div className="mt-6">
+              <DemoAccess demo={project.demo} lang={lang} dict={dict} compact />
+            </div>
+          )}
 
           <ul className="mt-6 flex flex-wrap gap-1.5">
             {project.stack.slice(0, 6).map((tech) => (

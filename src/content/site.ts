@@ -51,4 +51,5 @@ export function ogImageUrl(eyebrow: string, title: string): string {
 export const liveSites = [
   { host: "caudalwallet.com", project: "caudal" },
   { host: "jacintalynch.art", project: "cuadrosjaci" },
+  { host: "demo-ventaja.felipegarciasuez.tech", project: "ventaja" },
 ] as const;

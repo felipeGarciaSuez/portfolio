@@ -19,7 +19,7 @@ export function Hero({ lang, dict }: { lang: Locale; dict: Dictionary }) {
       />
 
       <div className="mx-auto grid w-full max-w-6xl gap-12 lg:grid-cols-[1.15fr_1fr] lg:items-center">
-        <div>
+        <div className="min-w-0">
           {/*
             Solo la ubicación. El punto verde no va acá: en este sitio el verde
             significa "servicio operativo" y nada más, así que usarlo de adorno
@@ -34,6 +34,27 @@ export function Hero({ lang, dict }: { lang: Locale; dict: Dictionary }) {
           <p className="mt-3 font-mono text-lg tracking-tight text-accent sm:text-xl">
             {site.role[lang]}
           </p>
+
+          {/*
+            Lo que hago hoy, antes que nada más: lleva al mapa de
+            automatización en «Sobre mí». Cian y no verde, por la misma regla
+            del semáforo.
+          */}
+          <Link
+            href={`/${lang}#sobre-mi`}
+            className="group mt-6 inline-flex max-w-full items-center gap-2.5 rounded-2xl border border-accent-dim bg-accent-bg py-1.5 pl-2 pr-4 text-sm text-ink transition-colors hover:border-accent sm:rounded-full"
+          >
+            <span className="shrink-0 rounded-full bg-accent px-2 py-0.5 font-mono text-2xs font-semibold uppercase tracking-[0.12em] text-bg">
+              {dict.hero.nowTag}
+            </span>
+            <span className="min-w-0 leading-snug">{dict.hero.nowText}</span>
+            <span
+              className="shrink-0 text-accent transition-transform group-hover:translate-x-0.5"
+              aria-hidden
+            >
+              →
+            </span>
+          </Link>
 
           <p className="mt-7 max-w-xl text-lg leading-relaxed text-ink-2 sm:text-xl">
             {site.tagline[lang]}

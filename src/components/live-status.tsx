@@ -50,11 +50,13 @@ export function LiveStatus({ dict }: { dict: Dictionary }) {
           return (
             <li
               key={site.host}
-              className="flex items-center gap-2.5 font-mono text-sm"
+              className="flex min-w-0 items-center gap-2.5 font-mono text-sm"
             >
               <Dot state={state} ok={result?.ok} />
-              <span className="text-ink">{site.host}</span>
-              <span className="ml-auto tabular-nums text-ink-3">
+              <span className="min-w-0 truncate text-ink" title={site.host}>
+                {site.host}
+              </span>
+              <span className="ml-auto shrink-0 whitespace-nowrap tabular-nums text-ink-3">
                 {state === "loading" && dict.hero.statusChecking}
                 {state === "failed" && "—"}
                 {state === "done" &&
