@@ -80,11 +80,7 @@ function MapSvg({ lang }: { lang: Locale }) {
     return `M${gx} ${sy} C${gx + 24} ${sy} ${RIGHT_X - 24} ${ty} ${RIGHT_X} ${ty}`;
   });
 
-  const interfacePills = [
-    { x: 343, w: 120 },
-    { x: 475, w: 120 },
-    { x: 607, w: 170 },
-  ];
+  const interfacePills = pillLayout(lang);
   const interfacePaths = interfacePills.map((p, i) => {
     const sx = p.x + p.w / 2;
     const tx = 470 + i * 90;
@@ -104,9 +100,9 @@ function MapSvg({ lang }: { lang: Locale }) {
     >
       <desc id="mapa-ia-desc">
         {[
-          `${m.usedFrom[lang]}: ${m.interfaces.join(", ")}.`,
+          `${m.usedFrom[lang]}: ${m.interfaces.map((i) => i[lang]).join(", ")}.`,
           `${m.contextLabel[lang]}: ${m.sources.map((s) => s.title[lang]).join(", ")}.`,
-          `${m.agentLabel[lang]}: ${m.agentName}, ${m.agentSub[lang]}, skills ${m.skillTree.map((f) => f.file).join(", ")}.`,
+          `${m.agentName[lang]}, ${m.agentSub[lang]}: skills ${m.skillTree.map((f) => f.file).join(", ")}.`,
           `${m.gate[lang]}.`,
           `${m.outputsLabel[lang]}: ${m.outputs.map((o) => o.title[lang]).join(", ")}.`,
           `${m.loopLabel[lang]}: ${m.loop.map((s) => s.title[lang]).join(" → ")}.`,
@@ -197,8 +193,8 @@ function MapSvg({ lang }: { lang: Locale }) {
       <text x="560" y="24" textAnchor="middle" className="fill-ink-3 font-mono" fontSize="10.5" letterSpacing="1.6">
         {m.usedFrom[lang].toUpperCase()}
       </text>
-      {interfacePills.map((p, i) => (
-        <g key={m.interfaces[i]}>
+      {interfacePills.map((p) => (
+        <g key={p.key}>
           <rect x={p.x} y="34" width={p.w} height="34" rx="17" className="fill-surface stroke-line-strong" />
           <text
             x={p.x + p.w / 2}
@@ -207,7 +203,7 @@ function MapSvg({ lang }: { lang: Locale }) {
             className="fill-ink font-mono"
             fontSize="12.5"
           >
-            {m.interfaces[i]}
+            {p.label}
           </text>
         </g>
       ))}
@@ -251,7 +247,7 @@ function MapSvg({ lang }: { lang: Locale }) {
       <circle cx={CORE.x + CORE.w - 28} cy={CORE.y + 28} r="5" className="fill-accent" />
       <circle cx={CORE.x + CORE.w - 28} cy={CORE.y + 28} r="5" className="mapa-anillo fill-none stroke-accent" />
       <text x={CORE.x + 26} y={CORE.y + 68} className="fill-ink" fontSize="32" fontWeight="600" letterSpacing="-0.8">
-        {m.agentName}
+        {m.agentName[lang]}
       </text>
       <text x={CORE.x + 26} y={CORE.y + 90} className="fill-ink-2" fontSize="13">
         {m.agentSub[lang]}
@@ -377,6 +373,20 @@ function MapSvg({ lang }: { lang: Locale }) {
  * Las etiquetas de la pila de skills, una al lado de la otra. El ancho se
  * estima por cantidad de caracteres: la fuente es monoespaciada.
  */
+/** Las interfaces arriba del núcleo, centradas. Ancho estimado: mono. */
+function pillLayout(lang: Locale) {
+  const widths = m.interfaces.map((i) => i[lang].length * 7.6 + 30);
+  const gap = 12;
+  const total = widths.reduce((sum, w) => sum + w, 0) + gap * (widths.length - 1);
+  const start = 560 - total / 2;
+  return m.interfaces.map((i, n) => ({
+    key: i.es,
+    label: i[lang],
+    w: widths[n],
+    x: start + widths.slice(0, n).reduce((sum, w) => sum + w + gap, 0),
+  }));
+}
+
 function chipLayout(lang: Locale) {
   const widths = m.skillChips.map((chip) => chip[lang].length * 6.1 + 18);
   return m.skillChips.map((chip, i) => ({
@@ -423,10 +433,10 @@ function MapStacked({ lang }: { lang: Locale }) {
         <ul className="flex flex-wrap gap-2">
           {m.interfaces.map((i) => (
             <li
-              key={i}
+              key={i.es}
               className="rounded-full border border-line-strong bg-surface px-3 py-1 font-mono text-xs text-ink"
             >
-              {i}
+              {i[lang]}
             </li>
           ))}
         </ul>
@@ -447,7 +457,7 @@ function MapStacked({ lang }: { lang: Locale }) {
       </Stage>
 
       <Stage label={m.agentLabel[lang]} highlight>
-        <p className="text-2xl font-semibold tracking-tight text-ink">{m.agentName}</p>
+        <p className="text-2xl font-semibold tracking-tight text-ink">{m.agentName[lang]}</p>
         <p className="text-sm text-ink-2">{m.agentSub[lang]}</p>
         <div className="mt-3 rounded-lg border border-line-strong bg-bg p-3 font-mono text-xs">
           <p className="text-accent">skills/</p>

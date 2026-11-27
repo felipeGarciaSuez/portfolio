@@ -38,7 +38,6 @@ const es = {
     serverLabel: "servidor propio, administrado por mí",
     languagesLabel: "Idiomas",
     nowBadge: "Hoy en Adhoc · automatización con agentes de IA",
-    aiFiguresLabel: "Con agentes de IA",
     careerLabel: "Trayectoria",
     background:
       "Vengo del backend: hace más de cuatro años que trabajo en Python, con modelos de datos, PostgreSQL, integraciones y sistemas contables que no pueden fallar. Y construyo productos propios hasta el final, que para mí significa hasta el servidor: alquilé un VPS, lo aseguré y ahí corren mis aplicaciones, con backups que probé restaurando.",
@@ -154,7 +153,6 @@ const en: Dictionary = {
     serverLabel: "server of my own, administered by me",
     languagesLabel: "Languages",
     nowBadge: "Today at Adhoc · automation with AI agents",
-    aiFiguresLabel: "With AI agents",
     careerLabel: "Track record",
     background:
       "I come from the backend: over four years of Python, working on data models, PostgreSQL, integrations and accounting systems that can't afford to fail. And I take my own products all the way, which for me means all the way to the server: I rent a VPS, hardened it, and that's where my applications run, with backups I've tested by restoring them.",

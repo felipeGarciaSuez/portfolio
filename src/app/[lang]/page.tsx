@@ -59,9 +59,9 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
 
       {/* ---------------- Sobre mí ---------------- */}
       {/*
-        Abre con lo que hago hoy —automatizar procesos con agentes de IA— y
-        el mapa, porque es lo primero que tiene que leer quien llega. La
-        trayectoria va después, como respaldo.
+        Abre con lo que hago hoy —automatizar procesos con agentes de IA—, el
+        mapa y el día a día, y cierra con cómo eso le sirve a otra empresa.
+        La trayectoria acompaña al costado, como respaldo.
       */}
       <Section id="sobre-mi" title={dict.about.title}>
         <div className="grid gap-10 lg:grid-cols-[1.35fr_1fr]">
@@ -78,26 +78,30 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
             </p>
             <div className="mt-6 space-y-4 text-lg leading-relaxed text-ink-2">
               <p>{now.intro[locale]}</p>
-              <p>{now.platform[locale]}</p>
+              <p>{now.how[locale]}</p>
             </div>
           </div>
 
           <div className="grid content-start gap-6">
             <div>
-              <p className="label mb-3 text-accent">{dict.about.aiFiguresLabel}</p>
-              <dl className="grid gap-px overflow-hidden rounded-lg border border-accent-dim/60 bg-line">
-                {now.figures.map((figure) => (
-                  <Stat key={figure.value} value={figure.value} label={figure.label[locale]} />
-                ))}
+              <p className="label mb-3">{dict.about.careerLabel}</p>
+              <dl className="grid gap-px overflow-hidden rounded-lg border border-line bg-line">
+                <Stat value={`${yearsOfExperience()}+`} label={dict.about.yearsLabel} />
+                <Stat value={String(productionProjects.length)} label={dict.about.appsLabel} />
+                <Stat value="1" label={dict.about.serverLabel} />
               </dl>
             </div>
-            <div>
-              <p className="label mb-3">{dict.about.careerLabel}</p>
-              <dl className="grid grid-cols-3 gap-px overflow-hidden rounded-lg border border-line bg-line">
-                <Stat compact value={`${yearsOfExperience()}+`} label={dict.about.yearsLabel} />
-                <Stat compact value={String(productionProjects.length)} label={dict.about.appsLabel} />
-                <Stat compact value="1" label={dict.about.serverLabel} />
-              </dl>
+            <div className="rounded-lg border border-line bg-surface/50 p-5">
+              <p className="label mb-2">{dict.about.languagesLabel}</p>
+              <div className="space-y-1.5">
+                {languages.map((l) => (
+                  <p key={l.name.es} className="text-sm text-ink-2">
+                    <span className="text-ink">{l.name[locale]}</span>
+                    {" — "}
+                    {l.level[locale]}
+                  </p>
+                ))}
+              </div>
             </div>
           </div>
         </div>
@@ -106,6 +110,31 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
           <AutomationMap lang={locale} />
         </div>
 
+        {/* ---------- día a día ---------- */}
+        <h3 className="mb-6 mt-16 font-mono text-sm uppercase tracking-[0.14em] text-ink-3">
+          {now.dayTitle[locale]}
+        </h3>
+        <ol className="grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+          {now.day.map((step, i) => (
+            <li key={step.title.es} className="relative border-t border-line pt-5">
+              <span
+                className="absolute -top-px left-0 h-px w-12 bg-accent"
+                aria-hidden
+              />
+              <span className="font-mono text-xs tabular-nums text-accent">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <h4 className="mt-1.5 font-semibold tracking-tight text-ink">
+                {step.title[locale]}
+              </h4>
+              <p className="mt-2 text-sm leading-relaxed text-ink-2">
+                {step.body[locale]}
+              </p>
+            </li>
+          ))}
+        </ol>
+
+        {/* ---------- procesos ---------- */}
         <h3 className="mb-5 mt-16 font-mono text-sm uppercase tracking-[0.14em] text-ink-3">
           {now.buildsTitle[locale]}
         </h3>
@@ -132,52 +161,72 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
           ))}
         </div>
 
-        <h3 className="mb-5 mt-14 font-mono text-sm uppercase tracking-[0.14em] text-ink-3">
-          {now.methodTitle[locale]}
-        </h3>
-        <ol className="grid gap-x-8 gap-y-6 lg:grid-cols-2">
-          {now.method.map((principle, i) => (
-            <li key={principle.title.es} className="flex gap-4">
-              <span className="font-mono text-sm tabular-nums text-accent" aria-hidden>
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              <div>
-                <h4 className="font-medium text-ink">{principle.title[locale]}</h4>
-                <p className="mt-1.5 text-sm leading-relaxed text-ink-2">
-                  {principle.body[locale]}
-                </p>
-              </div>
-            </li>
-          ))}
-        </ol>
+        {/* ---------- cómo puedo aportar ---------- */}
+        <div className="relative mt-16 overflow-hidden rounded-2xl border border-accent-dim bg-surface p-6 sm:p-10">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -right-24 -top-24 size-80 rounded-full opacity-[0.14] blur-3xl"
+            style={{
+              background: "radial-gradient(circle, var(--color-accent) 0%, transparent 70%)",
+            }}
+          />
+          <div className="relative">
+            <h3 className="text-2xl font-semibold tracking-[-0.02em] sm:text-3xl">
+              {now.offerTitle[locale]}
+            </h3>
+            <p className="mt-2 max-w-2xl text-ink-2">{now.offerLede[locale]}</p>
 
-        <div className="mt-14 grid gap-8 border-t border-line pt-8 lg:grid-cols-[1.35fr_1fr]">
-          <div className="space-y-4 leading-relaxed text-ink-2">
-            <p>{now.odoo[locale]}</p>
-            <p>{dict.about.background}</p>
-            <ul className="flex flex-wrap gap-1.5 pt-1">
-              {now.stack.map((tech) => (
-                <li
-                  key={tech}
-                  className="rounded border border-line px-2 py-0.5 font-mono text-2xs text-ink-3"
+            <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {now.offer.map((item) => (
+                <div
+                  key={item.title.es}
+                  className="rounded-xl border border-line bg-bg/50 p-5"
                 >
-                  {tech}
-                </li>
+                  <h4 className="flex items-start gap-2.5 font-semibold tracking-tight text-ink">
+                    <span className="mt-0.5 text-accent" aria-hidden>
+                      ✓
+                    </span>
+                    {item.title[locale]}
+                  </h4>
+                  <p className="mt-2 text-sm leading-relaxed text-ink-2">
+                    {item.body[locale]}
+                  </p>
+                </div>
               ))}
-            </ul>
-          </div>
-          <div className="self-start rounded-lg border border-line bg-surface/50 p-5">
-            <p className="label mb-2">{dict.about.languagesLabel}</p>
-            <div className="space-y-1.5">
-              {languages.map((l) => (
-                <p key={l.name.es} className="text-sm text-ink-2">
-                  <span className="text-ink">{l.name[locale]}</span>
-                  {" — "}
-                  {l.level[locale]}
-                </p>
-              ))}
+
+              <a
+                href={`/${locale}#contacto`}
+                className="group flex flex-col justify-between rounded-xl border border-accent bg-accent-bg p-5 transition-colors hover:bg-accent"
+              >
+                <span className="label text-accent transition-colors group-hover:text-bg">
+                  {site.email}
+                </span>
+                <span className="mt-6 flex items-center justify-between text-2xl font-semibold tracking-tight text-ink transition-colors group-hover:text-bg">
+                  {now.offerCta[locale]}
+                  <span
+                    className="transition-transform group-hover:translate-x-1"
+                    aria-hidden
+                  >
+                    →
+                  </span>
+                </span>
+              </a>
             </div>
           </div>
+        </div>
+
+        <div className="mt-14 border-t border-line pt-8">
+          <p className="max-w-3xl leading-relaxed text-ink-2">{dict.about.background}</p>
+          <ul className="mt-4 flex flex-wrap gap-1.5">
+            {now.stack.map((tech) => (
+              <li
+                key={tech}
+                className="rounded border border-line px-2 py-0.5 font-mono text-2xs text-ink-3"
+              >
+                {tech}
+              </li>
+            ))}
+          </ul>
         </div>
       </Section>
 
@@ -425,27 +474,13 @@ function Section({
   );
 }
 
-function Stat({
-  value,
-  label,
-  compact = false,
-}: {
-  value: string;
-  label: string;
-  compact?: boolean;
-}) {
+function Stat({ value, label }: { value: string; label: string }) {
   return (
-    <div className={`bg-surface/50 ${compact ? "p-4" : "p-5"}`}>
-      <dd
-        className={`font-mono font-semibold tabular-nums text-accent ${
-          compact ? "text-2xl" : "text-3xl"
-        }`}
-      >
+    <div className="bg-surface/50 p-5">
+      <dd className="font-mono text-3xl font-semibold tabular-nums text-accent">
         {value}
       </dd>
-      <dt className={`mt-1 leading-snug text-ink-3 ${compact ? "text-xs" : "text-sm"}`}>
-        {label}
-      </dt>
+      <dt className="mt-1 text-sm leading-snug text-ink-3">{label}</dt>
     </div>
   );
 }
